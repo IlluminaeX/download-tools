@@ -1,0 +1,8 @@
+{
+  "name": "download-tools",
+  "common_name": "Download Tools",
+  "description": "Download queue tools: a Download All button, auto-queue, and cancel-and-delete buttons.",
+  "author": "Dani",
+  "version": "1.0.0",
+  "useBackend": false
+}
