@@ -9,6 +9,7 @@ A Millennium plugin for Steam's Downloads page (desktop and Big Picture).
 - Sort the queue, smallest first
 - Right-click menu on the bottom downloads bar
 - Full controller navigation in Big Picture
+- Download progress on the Windows taskbar (merged from steam-taskbar-progress; disable that plugin)
 
 ## Install
 Copy this folder into `Steam/millennium/plugins/` and enable it in Millennium, then restart Steam.

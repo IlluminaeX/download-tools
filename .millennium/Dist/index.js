@@ -926,6 +926,24 @@ var __da = (() => {
       ensureTrashButtons(d);
     }
   }
+  // --- Taskbar progress (merged from steam-taskbar-progress; needs the Lua backend) ---
+  const setTaskbarProgress = (() => { try { return __wrapped_callable__("set_progress_percent"); } catch { return null; } })();
+  let taskbarAppid = 0;
+  const sendTaskbar = (percent) => { try { return setTaskbarProgress?.({ percent }); } catch { } };
+  async function onTaskbarOverview(o) {
+    if (!o || o.update_appid === 0) return;
+    if (o.paused) return void await sendTaskbar(-2);
+    const st = o.update_state;
+    if (st === "Downloading" || st === "Updating" || st === "Patching" || st === "Installing") {
+      taskbarAppid = o.update_appid;
+      return void await sendTaskbar(o.overall_percent_complete);
+    }
+    await sendTaskbar(-1);
+  }
+  async function onTaskbarItems(_, groups) {
+    const done = (groups ?? []).find((g) => g.item_data?.[0]?.appid === taskbarAppid);
+    if (done && done.item_data[0].completed) { await sendTaskbar(100); taskbarAppid = 0; }
+  }
   var index_default = definePlugin(() => {
     console.log("Download Tools loaded");
     window.__downloadAllCleanup__?.();
@@ -936,8 +954,12 @@ var __da = (() => {
       if (!o || (o.remote_client_id && o.remote_client_id !== CLIENT)) return;
       overview = o;
     });
+    const reg3 = window.SteamClient?.Downloads?.RegisterForDownloadOverview?.(onTaskbarOverview);
+    const reg4 = window.SteamClient?.Downloads?.RegisterForDownloadItems?.(onTaskbarItems);
     const timer = setInterval(tick, 750);
     const cleanup = () => {
+      reg3?.unregister?.();
+      reg4?.unregister?.();
       clearInterval(timer);
       reg?.unregister?.();
       reg2?.unregister?.();
